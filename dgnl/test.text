@@ -1,0 +1,93 @@
+PHẦN 1: Python Core & Tư Duy Thuật Toán (35 Điểm)
+Cho trước danh sách dữ liệu thô dạng chứa thông tin các sản phẩm giả định sau:
+raw_products = [
+ {"product_code": "P301", "type": "Điện thoại", "price": 12000000, "status": "available"},
+ {"product_code": " p101 ", "type": "Gia dụng", "price": 500000, "status": "available"},
+ {"product_code": "P202", "type": "Laptop", "price": 25000000, "status": "out_of_stock"},
+ {"product_code": "P102", "type": "Gia dụng", "price": 600000, "status": "maintenance"},
+ {"product_code": "P302", "type": "Điện thoại", "price": 15000000, "status": "available"}
+]
+
+
+
+● Yêu cầu 1.1 (10 điểm) - Chuẩn hóa & Validate dữ liệu:
+Viết hàm clean_and_validate_products thực hiện:
+ ○ Loại bỏ khoảng trắng thừa ở hai đầu của mã sản phẩm product_code và chuyển toàn
+bộ chữ cái thành dạng in hoa (Ví dụ: " p101 " -> "P101").
+ ○ Kiểm tra tính hợp lệ của mã sản phẩm: Phải bắt đầu bằng chữ cái P hoặc p, theo sau
+bởi 3 ký tự số. Nếu không hợp lệ, xóa sản phẩm đó khỏi dữ liệu.
+● Yêu cầu 1.2 (12 điểm) - Tìm kiếm tuyến tính (Linear Search):
+Viết hàm search_products để tìm kiếm các sản phẩm thỏa mãn đồng thời:
+ ○ Giá sản phẩm (price) nhỏ hơn hoặc bằng giá trị truyền vào tham số.
+ ○ Trạng thái sản phẩm (status) trùng khớp với giá trị truyền vào tham số(Nếu giá trị
+truyền vào là None thì chỉ lọc theo giá).
+● Yêu cầu 1.3 (13 điểm) - Sắp xếp nổi bọt (Bubble Sort):
+Viết hàm sort_products_by_price_desc tự cài đặt thuật toán Bubble Sort để sắp xếp danh sách
+sản phẩm theo thứ tự giá giảm dần.
+PHẦN 2: Parameter & Pydantic Validation (10 Điểm)
+1. Bối cảnh vấn đề
+Hệ thống Quản lý Cửa hàng Điện máy (product_management) cần xây dựng các chức năng
+xử lý dữ liệu sản phẩm bằng Python Core, cấu hình dữ liệu đầu vào/đầu ra với Pydantic, kết
+nối cơ sở dữ liệu MySQL và viết các API quản lý sản phẩm (products) và loại sản phẩm
+(categories).
+Sinh viên cần xây dựng API quản lý cửa hàng, cho phép thêm mới sản phẩm, xem danh sách
+sản phẩm kèm chi tiết loại sản phẩm, và xóa loại sản phẩm kèm xử lý ràng buộc đặc biệt.
+2. Yêu cầu kỹ thuật
+● Chạy được chương trình bằng lệnh uvicorn main:app --reload.
+● Test được API trên Swagger UI.
+● Kết nối được FastAPI với MySQL thông qua SQLAlchemy ORM.
+● Source code được tách thành nhiều file theo cấu trúc phân tầng rõ ràng và hợp lý.
+3. Cơ sở dữ liệu
+Database đặt tên là: store_db
+Bảng categories:
+Trường Kiểu dữ liệu Mô tả
+id int Mã thể loại, khóa chính, tự tăng
+name string Tên loại sản phẩm , tối đa 50 ký tự, độc
+nhất, không trống
+Bảng products:
+Trường Kiểu dữ liệu Mô tả
+id int Mã sản phẩm , khóa chính, tự tăng
+product_code string Mã sản phẩm, tối đa 10 ký tự, độc nhất, không
+trống
+price float Giá sản phẩm, không trống
+category_id int Khóa ngoại liên kết tới bảng categories
+4. Bảng danh sách API
+STT Chức năng Method Endpoint
+1 Truy vấn danh sách sản phẩm GET /products
+2 Thêm sản phẩm mới POST /products
+3 xóa loại sản phẩm DELETE /categories/{id}
+5. Yêu cầu chi tiết
+Quy chuẩn cấu trúc Response chung:
+Tất cả các API bắt buộc phải trả về dữ liệu dưới dạng một JSON Object đồng nhất gồm 4
+trường sau:
+● statusCode (Số nguyên): Mã trạng thái HTTP (200, 201, 404,...).
+● error (Chuỗi hoặc null): Lỗi nếu có (ví dụ: "Not Found").
+● message (Chuỗi): Thông báo trạng thái thực hiện hành động cho người dùng.
+● data (Object/Mảng hoặc null): Dữ liệu kết quả trả về từ database.
+Ví dụ mẫu Response API lấy danh sách thành công:
+● Yêu cầu 2.1 (5 điểm) - Định nghĩa Schema & Validate dữ liệu:
+Tạo Schema ProductCreate để validate dữ liệu đầu vào:
+ ○ product_code: Bắt buộc, độ dài tối thiểu 4 ký tự, tối đa 10 ký tự.
+ ○ price: Bắt buộc, giá trị phải lớn hơn 0.
+ ○ category_id: Bắt buộc (ID liên kết với bảng loại sản phẩm).
+● Yêu cầu 2.2 (5 điểm) - Phản hồi chuẩn RESTful & Response Model:
+Tạo Schema ProductResponse dùng làm response_model khi trả về thông tin sản phẩm
+PHẦN 3: Kết Nối MySQL & SQLAlchemy ORM (20 Điểm)
+● Yêu cầu 3.1 (10 điểm) - Khai báo Cấu hình CSDL:
+Viết file database.py kết nối tới cơ sở dữ liệu MySQL local có tên store_db.
+● Yêu cầu 3.2 (10 điểm) - Thiết kế Model Quan Hệ 1-N:
+Khai báo 2 SQLAlchemy Models trong thư mục models/ đại diện cho mối quan hệ 1-N:
+ ○ Bảng categories : tạo các cột tương ứng, thiết lập mối quan hệ.
+ ○ Bảng products: tạo các cột tương ứng, thiết lập mối quan hệ.
+PHẦN 4: Endpoints API & Logic Nghiệp Vụ (35 Điểm)
+● Chia thư mục/file theo đúng yêu cầu (Yêu cầu 4.1 - 5 điểm)
+● API 1: POST /products (Yêu cầu 4.2 - 10 điểm)
+ ○ Mô tả: Thêm mới một sản phẩm.
+ ○ Yêu cầu: Thêm dữ liệu sản phẩm từ Request Body vào database, xử lý trường hợp
+category_id không tồn tại, product_code bị trùng
+● API 2: GET /products (Yêu cầu 4.3 - 10 điểm)
+ ○ Mô tả: Truy vấn danh sách sản phẩm.
+ ○ Yêu cầu: Trả về danh sách sản phẩm kèm theo thông tin chi tiết của Loại sản phẩm đó
+● API 3: DELETE /categories/{id} (Yêu cầu 4.4 - 10 điểm)
+ ○ Mô tả: Xóa Loại sản phẩm theo ID.
+ ○ Yêu cầu: chỉ cho phép xóa khi không có sản phẩm nào thuộc loại sản phẩm này
